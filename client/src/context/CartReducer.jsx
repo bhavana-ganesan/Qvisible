@@ -1,3 +1,4 @@
+
 export const initialState = [];
 
 export function cartReducer(state, action) {
@@ -10,7 +11,7 @@ export function cartReducer(state, action) {
       if (existingItem) {
         return state.map((item) =>
           item.id === action.payload.id
-            ? { ...item, quantity: (item.quantity || 1) + 1 }
+            ? { ...item, quantity: item.quantity + 1 }
             : item
         );
       }

@@ -1,38 +1,70 @@
 
 const mongoose = require("mongoose");
 
-const menuSchema = new mongoose.Schema({
-
+const menuSchema = new mongoose.Schema(
+  {
     name: {
-        type: String,
-        required: true
+      type: String,
+      required: true,
+      trim: true
     },
 
     category: {
-        type: String,
-        required: true
+      type: String,
+      required: true
     },
 
     price: {
-        type: Number,
-        required: true
+      type: Number,
+      required: true,
+      min: 0
     },
 
     description: {
-        type: String
+      type: String,
+      default: ""
     },
 
     image: {
-        type: String
+      type: String,
+      default: ""
     },
 
     available: {
-        type: Boolean,
-        default: true
-    }
+      type: Boolean,
+      default: true
+    },
 
-}, {
+    hasVariants: {
+      type: Boolean,
+      default: false
+    },
+
+    variants: [
+      {
+        name: {
+          type: String,
+          required: true
+        },
+
+        price: {
+          type: Number,
+          required: true,
+          min: 0
+        },
+
+        available: {
+          type: Boolean,
+          default: true
+        }
+      }
+    ]
+  },
+  {
     timestamps: true
-});
+  }
+);
 
-module.exports = mongoose.model("Menu", menuSchema);
+const Menu = mongoose.model("Menu", menuSchema);
+
+module.exports = Menu;

@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -8,16 +9,34 @@ const {
     deleteMenuItem
 } = require("../controllers/menuController");
 
-// POST - Add food item
-router.post("/", addMenuItem);
+const authMiddleware = require("../middleware/authMiddleware");
+const roleMiddleware = require("../middleware/roleMiddleware");
 
-// GET - Get all food items
+// Get all food items - Public
 router.get("/", getMenuItems);
 
-// PUT - Update food item
-router.put("/:id", updateMenuItem);
+// Add food item - Admin only
+router.post(
+    "/",
+    authMiddleware,
+    roleMiddleware("admin"),
+    addMenuItem
+);
 
-// DELETE - Delete food item
-router.delete("/:id", deleteMenuItem);
+// Update food item - Admin only
+router.put(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
+    updateMenuItem
+);
 
-module.exports = router;s
+// Delete food item - Admin only
+router.delete(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
+    deleteMenuItem
+);
+
+module.exports = router;

@@ -1,4 +1,6 @@
+
 import React, { useContext, useState } from "react";
+
 import { CartContext } from "../context/CartContext";
 import { OrderContext } from "../context/OrderContext";
 import { useNavigate } from "react-router-dom";
@@ -12,35 +14,50 @@ function Cart() {
     clearCart,
   } = useContext(CartContext);
 
-  const navigate = useNavigate();
   const { placeOrder } = useContext(OrderContext);
 
-  const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
-  const getPrice = (item) =>
-    Math.round(item.caloriesPerServing / 10);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const getPrice = (item) => item.price || 0;
 
   const total = cart.reduce(
     (sum, item) => sum + getPrice(item) * item.quantity,
     0
   );
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (cart.length === 0) {
       setMessage("Your cart is empty!");
       return;
     }
 
-    placeOrder(cart);
-    clearCart();
-    navigate("/orders");
+    setMessage("");
+    setLoading(true);
+
+    try {
+      await placeOrder(cart);
+
+      clearCart();
+      navigate("/orders");
+
+    } catch (error) {
+      setMessage(error.message || "Unable to place order");
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div style={{ padding: "25px" }}>
       <h2>My Cart</h2>
 
-      {message && <h3>{message}</h3>}
+      {message && (
+        <p style={{ color: "red" }}>{message}</p>
+      )}
 
       {cart.length === 0 ? (
         <p>Your cart is empty!</p>
@@ -57,21 +74,16 @@ function Cart() {
                 padding: "15px",
                 background: "white",
                 borderRadius: "10px",
+                flexWrap: "wrap",
               }}
             >
-              <img
-                src={item.image}
-                alt={item.name}
-                width="80"
-                height="80"
-                style={{
-                  objectFit: "cover",
-                  borderRadius: "8px",
-                }}
-              />
-
               <div>
                 <h3>{item.name}</h3>
+
+                {item.variantName && (
+                  <p>{item.variantName}</p>
+                )}
+
                 <p>₹{getPrice(item)} each</p>
               </div>
 
@@ -82,13 +94,17 @@ function Cart() {
                   gap: "12px",
                 }}
               >
-                <button onClick={() => decreaseQuantity(item.id)}>
+                <button
+                  onClick={() => decreaseQuantity(item.id)}
+                >
                   −
                 </button>
 
                 <strong>{item.quantity}</strong>
 
-                <button onClick={() => increaseQuantity(item.id)}>
+                <button
+                  onClick={() => increaseQuantity(item.id)}
+                >
                   +
                 </button>
               </div>
@@ -97,7 +113,9 @@ function Cart() {
                 ₹{getPrice(item) * item.quantity}
               </strong>
 
-              <button onClick={() => removeFromCart(item.id)}>
+              <button
+                onClick={() => removeFromCart(item.id)}
+              >
                 Remove
               </button>
             </div>
@@ -105,23 +123,18 @@ function Cart() {
 
           <h3>Total Amount: ₹{total}</h3>
 
-          <button onClick={clearCart}>
+          <button
+            onClick={clearCart}
+            disabled={loading}
+          >
             Clear Cart
           </button>
 
           <button
             onClick={handlePlaceOrder}
-            style={{
-              marginLeft: "15px",
-              padding: "10px 20px",
-              background: "#123d2b",
-              color: "white",
-              border: "none",
-              borderRadius: "7px",
-              cursor: "pointer",
-            }}
+            disabled={loading}
           >
-            Place Order
+            {loading ? "Placing Order..." : "Place Order"}
           </button>
         </>
       )}

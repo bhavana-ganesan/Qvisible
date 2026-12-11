@@ -3,7 +3,7 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-// REGISTER USER
+// REGISTER STUDENT
 const registerUser = async (req, res) => {
   try {
     const { name, password } = req.body;
@@ -40,16 +40,17 @@ const registerUser = async (req, res) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create new user
+    // Create account with student role only
     const user = await User.create({
-      name,
+      name: name.trim(),
       email: normalizedEmail,
-      password: hashedPassword
+      password: hashedPassword,
+      role: "student"
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
-      message: "User registered successfully",
+      message: "Student registered successfully",
       data: {
         id: user._id,
         name: user.name,
@@ -59,7 +60,7 @@ const registerUser = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
@@ -73,6 +74,7 @@ const loginUser = async (req, res) => {
     const { password } = req.body;
     const normalizedEmail = req.body.email?.trim().toLowerCase();
 
+    // Check required fields
     if (!normalizedEmail || !password) {
       return res.status(400).json({
         success: false,
@@ -117,7 +119,7 @@ const loginUser = async (req, res) => {
       }
     );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Login successful",
       token,
@@ -130,7 +132,7 @@ const loginUser = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
@@ -138,5 +140,7 @@ const loginUser = async (req, res) => {
 };
 
 
-
-module.exports = { registerUser, loginUser };
+module.exports = {
+  registerUser,
+  loginUser
+};

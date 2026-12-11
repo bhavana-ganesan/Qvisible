@@ -14,21 +14,27 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(
     localStorage.getItem("token")
   );
+  const [authLoading, setAuthLoading] = useState(true);
 
-  // Restore login session after refreshing
+  // Restore login session
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
+    const savedToken = localStorage.getItem("token");
 
-    if (token && savedUser) {
+    if (savedToken && savedUser) {
       try {
         setUser(JSON.parse(savedUser));
+        setToken(savedToken);
       } catch {
         localStorage.removeItem("user");
         localStorage.removeItem("token");
+        setUser(null);
         setToken(null);
       }
     }
-  }, [token]);
+
+    setAuthLoading(false);
+  }, []);
 
   // LOGIN FUNCTION
   const login = async (email, password) => {
@@ -37,10 +43,7 @@ export const AuthProvider = ({ children }) => {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        email,
-        password
-      })
+      body: JSON.stringify({ email, password })
     });
 
     const result = await response.json();
@@ -74,6 +77,7 @@ export const AuthProvider = ({ children }) => {
         token,
         login,
         logout,
+        authLoading,
         isLoggedIn: Boolean(token && user)
       }}
     >
